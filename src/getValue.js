@@ -16,7 +16,7 @@
  *
  ********************************************************************************/
 
-import { astSync, astAsync } from "@cocreate/utils";
+import { astSync, astAsync } from "@cocreate/ast/client";
 import { getValueAttribute, transformValue, parseJson, toBoolean, toArray } from "@cocreate/utils";
 
 HTMLElement.prototype.getValue = function (valueType) {

@@ -16,7 +16,7 @@
  *
  ********************************************************************************/
 
-import { astSync, astAsync } from "@cocreate/utils";
+import { astSync, astAsync } from "@cocreate/ast/client";
 
 // Store a reference to the original native getAttribute function
 const originalGetAttribute = Element.prototype.getAttribute;

@@ -36,6 +36,7 @@
   },
   "main": "./src/index.js",
   "dependencies": {
+    "@cocreate/ast": "^1.0.0",
     "@cocreate/utils": "^2.0.2"
   },
   "devDependencies": {
