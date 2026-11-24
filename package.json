@@ -41,9 +41,5 @@
   },
   "devDependencies": {
     "@cocreate/webpack": "^2.0.1"
-  },
-  "allowScripts": {
-    "@cocreate/utils@1.42.2": true,
-    "@cocreate/webpack@1.4.3": true
   }
 }
