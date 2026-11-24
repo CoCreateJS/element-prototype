@@ -16,7 +16,7 @@
  *
  ********************************************************************************/
 
-import { astSync, astAsync } from "@cocreate/ast/client";
+import { evaluateSync, evaluateAsync } from "@cocreate/evaluate";
 import { getValueAttribute, transformValue, parseJson, toBoolean, toArray } from "@cocreate/utils";
 
 HTMLElement.prototype.getValue = function (valueType) {
@@ -151,7 +151,7 @@ const getValue = (element, valueType) => {
 
     if (value) {
         if (evaluateValue) {
-            value = astSync({ executeAST: value, node: element, exclude: ["$value"] });
+            value = evaluateSync({ executeAST: value, node: element, exclude: ["$value"] });
         }
         value = transformValue(element, value, "get-value");
     }
@@ -283,7 +283,7 @@ const getValueAsync = async (element, valueType) => {
 
     if (value) {
         if (evaluateValue) {
-            value = await astAsync({ executeAST: value, node: element, exclude: ["$value"] });
+            value = await evaluateAsync({ executeAST: value, node: element, exclude: ["$value"] });
         }
         value = transformValue(element, value, "get-value");
     }

@@ -16,7 +16,7 @@
  *
  ********************************************************************************/
 
-import { astSync, astAsync } from "@cocreate/ast/client";
+import { evaluateSync, evaluateAsync } from "@cocreate/evaluate";
 
 // Store a reference to the original native getAttribute function
 const originalGetAttribute = Element.prototype.getAttribute;
@@ -88,7 +88,7 @@ function getAttribute(element, name) {
     const value = parseObjectValue(rawValue);
     
     // Evaluate formulas or step paths synchronously via the unified AST Engine
-    return astSync({
+    return evaluateSync({
         executeAST: value,
         node: element,
         sandbox: { $this: element }
@@ -118,7 +118,7 @@ async function getAttributeAsync(element, name) {
     const value = parseObjectValue(rawValue);
     
     // Evaluate async formulas, database lookups, or template blocks asynchronously
-    return await astAsync({
+    return await evaluateAsync({
         executeAST: value,
         node: element,
         sandbox: { $this: element }

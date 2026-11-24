@@ -32,10 +32,10 @@ async function setup() {
         return modules.get(name);
     };
     const handlers = await import('../../CoCreate-utils/src/modules/valueHandler.js');
-    const utils = new vm.SyntheticModule(['astSync', 'astAsync', ...Object.keys(handlers)], function () {
+    const utils = new vm.SyntheticModule(['evaluateSync', 'evaluateAsync', ...Object.keys(handlers)], function () {
         for (const [name, value] of Object.entries(handlers)) this.setExport(name, value);
-        this.setExport('astSync', ({ executeAST }) => executeAST);
-        this.setExport('astAsync', async ({ executeAST }) => executeAST);
+        this.setExport('evaluateSync', ({ executeAST }) => executeAST);
+        this.setExport('evaluateAsync', async ({ executeAST }) => executeAST);
     }, { context });
     const getter = load('getValue.js');
     await getter.link(() => utils);
