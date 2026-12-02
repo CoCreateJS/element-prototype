@@ -40,7 +40,7 @@ if (typeof window !== "undefined") {
  */
 function updateAttributes(e) {
     if (!e) return;
-    const keys = ["organization_id", "user_id", "clientId", "session_id"];
+    const keys = ["organizationId", "userId", "clientId", "session_id"];
     if (keys.includes(e.key)) {
         let attr = attributes.get(e.key) || [];
         for (let attribute of attr) {
