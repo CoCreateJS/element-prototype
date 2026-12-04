@@ -1,3 +1,19 @@
+# [3.0.0](https://github.com/CoCreateJS/element-prototype/compare/v2.0.2...v3.0.0) (2026-12-04)
+
+
+* feat!: use camelCase identity fields ([6d65852](https://github.com/CoCreateJS/element-prototype/commit/6d65852774e461ddc42179d28d96fbae3b2143c1))
+
+
+### Bug Fixes
+
+* remove unnecessary allowScripts configuration from package.json ([f8ddc12](https://github.com/CoCreateJS/element-prototype/commit/f8ddc120e79c80bed36389d53954f10018e83a0a))
+* update imports and dependencies to use @cocreate/evaluate ([76b438d](https://github.com/CoCreateJS/element-prototype/commit/76b438d6ecca7618b80f503aca0d6da95804c735))
+
+
+### BREAKING CHANGES
+
+* Replace organization_id and user_id contracts with organizationId and userId.
+
 ## [2.0.2](https://github.com/CoCreateJS/element-prototype/compare/v2.0.1...v2.0.2) (2026-11-07)
 
 
