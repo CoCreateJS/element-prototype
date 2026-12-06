@@ -1,16 +1,16 @@
 {
   "name": "@cocreate/element-prototype",
   "version": "3.0.0",
-  "description": "A simple element-prototype component in vanilla javascript. Easily configured using HTML5 data-attributes and/or JavaScript API.",
+  "description": "Lightweight browser component foundation for registering reusable custom element behavior and extending HTML elements with JavaScript.",
   "keywords": [
-    "element-prototype",
-    "low-code",
-    "realtime",
-    "realtime-framework",
-    "collaboration",
-    "shared-editing",
-    "html5-framework",
-    "javascript-framework"
+    "javascript",
+    "browser",
+    "html",
+    "web-components",
+    "dom",
+    "components",
+    "extensible",
+    "cocreatejs"
   ],
   "publishConfig": {
     "access": "public"
