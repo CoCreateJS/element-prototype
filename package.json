@@ -1,6 +1,6 @@
 {
   "name": "@cocreate/element-prototype",
-  "version": "3.0.0",
+  "version": "3.0.1",
   "description": "Lightweight browser component foundation for registering reusable custom element behavior and extending HTML elements with JavaScript.",
   "keywords": [
     "javascript",

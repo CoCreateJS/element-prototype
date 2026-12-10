@@ -1,3 +1,10 @@
+## [3.0.1](https://github.com/CoCreateJS/element-prototype/compare/v3.0.0...v3.0.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* update dependencies and release automation ([7261907](https://github.com/CoCreateJS/element-prototype/commit/72619072ae6b89ce6b6ae8202a6e28e86951ac8f))
+
 # [3.0.0](https://github.com/CoCreateJS/element-prototype/compare/v2.0.2...v3.0.0) (2026-12-04)
 
 
