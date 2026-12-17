@@ -23,7 +23,7 @@
 import { getAttribute } from "./getAttribute.js";
 import { setValue } from "./setValue.js";
 import { getValue } from "./getValue.js";
-import { queryElements } from "./queryElements.js";
+import { queryElement, queryElements } from "./queryElements.js";
 
 export default {
 	/**
@@ -49,6 +49,7 @@ export default {
  * @public
  * @environment client
  */
+	queryElement,
 	queryElements
 };
 
