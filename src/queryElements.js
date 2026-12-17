@@ -1,22 +1,21 @@
-import { queryElements as baseQueryElements } from "@cocreate/utils";
+import { queryElement as baseQueryElement, queryElements as baseQueryElements } from "@cocreate/utils";
 
-/**
- * Custom method to query elements in the context of a specific DOM element.
- *
- * @this {Element} - The DOM element context.
- * @param {Object} [options={}] - Options to customize the query.
- * @returns {NodeListOf<Element>} A list of elements found based on the query criteria.
- */
+export function queryElement(options = {}) {
+    if (this?.nodeType !== 1)
+        throw new TypeError("queryElement must be called on an Element instance");
+
+    return baseQueryElement({ ...options, element: this });
+}
+
 export function queryElements(options = {}) {
-    // Ensure 'this' is a valid Element when used as a prototype method
-    if (!(this instanceof Element)) {
+    if (this?.nodeType !== 1)
         throw new TypeError("queryElements must be called on an Element instance");
-    }
 
     return baseQueryElements({ element: this, ...options });
 }
 
-// Attach the method to Element's prototype for instance method usage
-if (!Element.prototype.queryElements) {
+if (!Element.prototype.queryElement)
+    Element.prototype.queryElement = queryElement;
+
+if (!Element.prototype.queryElements)
     Element.prototype.queryElements = queryElements;
-}
