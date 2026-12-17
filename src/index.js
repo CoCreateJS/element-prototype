@@ -21,6 +21,7 @@
 // For details, visit <https://CoCreateJS.com/licenses/> or contact us at sales@CoCreateJS.com.
 
 import { getAttribute } from "./getAttribute.js";
+import { getAttributes } from "./getAttributes.js";
 import { setValue } from "./setValue.js";
 import { getValue } from "./getValue.js";
 import { queryElement, queryElements } from "./queryElements.js";
@@ -32,6 +33,7 @@ export default {
  * @environment client
  */
 	getAttribute,
+	getAttributes,
 	/**
 	 *
  * @public
