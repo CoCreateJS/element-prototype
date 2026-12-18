@@ -23,7 +23,7 @@ async function setup() {
         getAttribute(name) { return this.attributes.getNamedItem(name)?.value ?? null; }
         hasAttribute(name) { return this.getAttribute(name) !== null; }
         closest(selector) {
-            if (selector === '[data-key]') return this.dataKeyBoundary;
+            if (selector === '[data-prefix]') return this.dataKeyBoundary;
             if (selector === '[template]') return this.templateBoundary;
             return null;
         }
@@ -361,7 +361,7 @@ test('radio groups are scoped to their form and sync and async reads agree', asy
     assert.equal(await first.getValueAsync(), undefined);
 });
 
-test('dataKey radio and checkbox groups stay within their data-key container', async () => {
+test('dataKey radio and checkbox groups stay within their data-prefix container', async () => {
     const Element = await setup();
     const profile = groupRoot();
     const separateProfile = groupRoot();

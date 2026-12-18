@@ -35,7 +35,7 @@ Programmatically claimed Editor hosts use property storage even before their
 initial asynchronous read has finished.
 
 `getValue(options)` and `getValueAsync(options)` accept an optional
-`dataKey` namespace. It resolves `${dataKey}-key`; an absent or empty namespace
+`dataKey` option inside a `data-prefix` scope. It resolves `${dataKey}-key`; an absent or empty namespace
 uses the ordinary `key` attribute. Value types and transformations remain
 attribute-driven. `setValue(value, options)` accepts the same `dataKey` plus a
 `dispatch` event detail flag. `dispatch` defaults to `true`; setting it to

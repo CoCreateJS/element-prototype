@@ -307,14 +307,14 @@ export function valueGroup(element, dataKey) {
     const attribute = dataKey ? dataKey + "-key" : "key";
     const key = element.getAttribute(attribute);
     if (!key) return [element];
-    const boundary = dataKey ? element.closest("[data-key]") : null;
+    const boundary = dataKey ? element.closest("[data-prefix]") : null;
     const root = boundary || element.form || element.getRootNode();
     const candidates = new Set([element, ...Array.from(root.elements || []),
         ...root.querySelectorAll("input")]);
     return [...candidates].filter(input => input.type === element.type &&
         input.getAttribute(attribute) === key &&
         input.form === element.form &&
-        (!dataKey || input.closest("[data-key]") === boundary) &&
+        (!dataKey || input.closest("[data-prefix]") === boundary) &&
         !input.closest("[template]"));
 }
 
