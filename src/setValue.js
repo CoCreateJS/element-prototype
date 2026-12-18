@@ -1,13 +1,15 @@
 import { getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
+import { valueGroup } from "./getValue.js";
 
-HTMLElement.prototype.setValue = function (value, dispatch) {
-    setValue(this, value, dispatch);
+HTMLElement.prototype.setValue = function (value, options) {
+    setValue(this, value, options);
 };
-SVGElement.prototype.setValue = function (value, dispatch) {
-    setValue(this, value, dispatch);
+SVGElement.prototype.setValue = function (value, options) {
+    setValue(this, value, options);
 };
 
-const setValue = (el, value, dispatch) => {
+const setValue = (el, value, options = {}) => {
+    const { dataKey, dispatch = true } = typeof options === "boolean" ? { dispatch: options } : options || {};
     let bubbles = ![null, false, "false"].includes(getValueAttribute(el, "bubbles", "set-value"));
     let valueDispatch = ![null, false, "false"].includes(getValueAttribute(el, "dispatch", "set-value"));
     if (valueDispatch || valueDispatch === "") {
@@ -92,12 +94,7 @@ const setValue = (el, value, dispatch) => {
         if (el.type === "file") return;
 
         if (el.type == "checkbox") {
-            let inputs = [el];
-            let key = el.getAttribute("key");
-            if (key)
-                inputs = document.querySelectorAll(
-                    `input[type="${el.type}"][key="${key}"]`
-                );
+            const inputs = valueGroup(el, dataKey);
 
             for (let i = 0; i < inputs.length; i++) {
                 let inputValue = inputs[i].getAttribute("value");
