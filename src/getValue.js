@@ -19,18 +19,18 @@
 import { evaluateSync, evaluateAsync } from "@cocreate/evaluate";
 import { getValueAttribute, transformValue, parseJson, toBoolean, toArray } from "@cocreate/utils";
 
-HTMLElement.prototype.getValue = function (valueType) {
-    return getValue(this, valueType);
+HTMLElement.prototype.getValue = function (options) {
+    return getValue(this, options);
 };
-SVGElement.prototype.getValue = function (valueType) {
-    return getValue(this, valueType);
+SVGElement.prototype.getValue = function (options) {
+    return getValue(this, options);
 };
 
-HTMLElement.prototype.getValueAsync = async function (valueType) {
-    return await getValueAsync(this, valueType);
+HTMLElement.prototype.getValueAsync = async function (options) {
+    return await getValueAsync(this, options);
 };
-SVGElement.prototype.getValueAsync = async function (valueType) {
-    return await getValueAsync(this, valueType);
+SVGElement.prototype.getValueAsync = async function (options) {
+    return await getValueAsync(this, options);
 };
 
 /**
@@ -40,7 +40,9 @@ SVGElement.prototype.getValueAsync = async function (valueType) {
  * @param {string} valueType - Optional. The expected type that defines how the value should be processed.
  * @returns {any} - The processed value.
  */
-const getValue = (element, valueType) => {
+const getValue = (element, options = {}) => {
+    const { dataKey } = options || {};
+    let valueType = typeof options === "string" ? options : undefined;
     if (!valueType) {
         valueType = getValueAttribute(element, "type", "get-value") || "";
     }
@@ -72,15 +74,13 @@ const getValue = (element, valueType) => {
 
     switch (elementType) {
         case "checkbox":
-            value = handleCheckbox(element, prefix, suffix, valueType);
+            value = handleCheckbox(element, prefix, suffix, valueType, dataKey);
             break;
 
         case "radio": {
-            const key = element.getAttribute("key");
-            let el = document.querySelector(`input[key="${key}"]:checked`);
-            if (el) {
-                value = el.value;
-            }
+            const selected = valueGroup(element, dataKey).find(input => input.checked);
+            if (!selected) return undefined;
+            value = selected.value;
             break;
         }
 
@@ -175,7 +175,9 @@ const getValue = (element, valueType) => {
  * @param {string} valueType - Optional. The expected type that defines how the value should be processed.
  * @returns {Promise<any>} - A promise that resolves to the processed value.
  */
-const getValueAsync = async (element, valueType) => {
+const getValueAsync = async (element, options = {}) => {
+    const { dataKey } = options || {};
+    let valueType = typeof options === "string" ? options : undefined;
     if (!valueType) {
         valueType = getValueAttribute(element, "type", "get-value") || "";
     }
@@ -207,15 +209,13 @@ const getValueAsync = async (element, valueType) => {
 
     switch (elementType) {
         case "checkbox":
-            value = handleCheckbox(element, prefix, suffix, valueType);
+            value = handleCheckbox(element, prefix, suffix, valueType, dataKey);
             break;
 
         case "radio": {
-            const key = element.getAttribute("key");
-            let el = document.querySelector(`input[key="${key}"]:checked`);
-            if (el) {
-                value = el.value;
-            }
+            const selected = valueGroup(element, dataKey).find(input => input.checked);
+            if (!selected) return undefined;
+            value = selected.value;
             break;
         }
 
@@ -303,14 +303,23 @@ const getValueAsync = async (element, valueType) => {
 /**
  * Processes a checkbox or a group of checkboxes to determine their checked values.
  */
-const handleCheckbox = (element, prefix = "", suffix = "", valueType = "") => {
-    const inputs = element.getAttribute("key")
-        ? document.querySelectorAll(
-            `input[type="${element.type}"][key="${element.getAttribute(
-                "key"
-            )}"]`
-        )
-        : [element];
+export function valueGroup(element, dataKey) {
+    const attribute = dataKey ? dataKey + "-key" : "key";
+    const key = element.getAttribute(attribute);
+    if (!key) return [element];
+    const boundary = dataKey ? element.closest("[data-key]") : null;
+    const root = boundary || element.form || element.getRootNode();
+    const candidates = new Set([element, ...Array.from(root.elements || []),
+        ...root.querySelectorAll("input")]);
+    return [...candidates].filter(input => input.type === element.type &&
+        input.getAttribute(attribute) === key &&
+        input.form === element.form &&
+        (!dataKey || input.closest("[data-key]") === boundary) &&
+        !input.closest("[template]"));
+}
+
+const handleCheckbox = (element, prefix = "", suffix = "", valueType = "", dataKey) => {
+    const inputs = valueGroup(element, dataKey);
 
     if (inputs.length === 1) {
         if (valueType.startsWith("array"))
