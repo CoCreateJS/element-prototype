@@ -16,11 +16,16 @@ async function setup() {
         CustomEvent: class { constructor(type) { this.type = type; } }
     });
     const module = new vm.SourceTextModule(fs.readFileSync(path.join(__dirname, '../src/setValue.js'), 'utf8'), { context });
-    const handlers = await import('../../CoCreate-utils/src/modules/valueHandler.js');
+    const handlers = await import('../../utils/src/modules/valueHandler.js');
     await module.link((specifier) => {
         if (specifier === '@cocreate/utils') {
             return new vm.SyntheticModule(Object.keys(handlers), function () {
                 for (const [name, value] of Object.entries(handlers)) this.setExport(name, value);
+            }, { context });
+        }
+        if (specifier === './getValue.js') {
+            return new vm.SyntheticModule(['valueGroup'], function () {
+                this.setExport('valueGroup', element => [element]);
             }, { context });
         }
         return new vm.SyntheticModule(['storage'], function () {

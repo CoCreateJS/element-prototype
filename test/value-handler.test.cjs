@@ -10,17 +10,30 @@ async function setup() {
             this.attributes = Object.entries(attributes).map(([name, value]) => ({ name, value }));
             this.attributes.getNamedItem = name => this.attributes.find(attr => attr.name === name);
             this.tagName = tagName;
+            this.type = attributes.type || '';
             this.value = '';
+            this.checked = false;
+            this.form = null;
+            this.dataKeyBoundary = null;
+            this.templateBoundary = null;
+            this.rootNode = null;
             this.events = [];
+            this.eventDetails = [];
         }
         getAttribute(name) { return this.attributes.getNamedItem(name)?.value ?? null; }
         hasAttribute(name) { return this.getAttribute(name) !== null; }
-        dispatchEvent(event) { this.events.push(event.type); }
+        closest(selector) {
+            if (selector === '[data-key]') return this.dataKeyBoundary;
+            if (selector === '[template]') return this.templateBoundary;
+            return null;
+        }
+        getRootNode() { return this.rootNode || this; }
+        dispatchEvent(event) { this.events.push(event.type); this.eventDetails.push(event); }
     }
     const context = vm.createContext({
         HTMLElement: Element, SVGElement: class {}, console,
         atob, btoa, TextEncoder, TextDecoder,
-        CustomEvent: class { constructor(type) { this.type = type; } }
+        CustomEvent: class { constructor(type, options = {}) { this.type = type; this.detail = options.detail; } }
     });
     const modules = new Map();
     const load = name => {
@@ -31,7 +44,7 @@ async function setup() {
         }
         return modules.get(name);
     };
-    const handlers = await import('../../CoCreate-utils/src/modules/valueHandler.js');
+    const handlers = await import('../../utils/src/modules/valueHandler.js');
     const utils = new vm.SyntheticModule(['evaluateSync', 'evaluateAsync', ...Object.keys(handlers)], function () {
         for (const [name, value] of Object.entries(handlers)) this.setExport(name, value);
         this.setExport('evaluateSync', ({ executeAST }) => executeAST);
@@ -40,8 +53,9 @@ async function setup() {
     const getter = load('getValue.js');
     await getter.link(() => utils);
     await getter.evaluate();
+    Element.valueGroup = getter.namespace.valueGroup;
     const setter = load('setValue.js');
-    await setter.link(specifier => specifier === '@cocreate/utils' ? utils : load(specifier));
+    await setter.link(specifier => specifier === '@cocreate/utils' ? utils : load(path.basename(specifier)));
     await setter.evaluate();
     return Element;
 }
@@ -285,13 +299,139 @@ test('generic values prefer attributes then properties while explicit reads sele
     el.textContent = 'markup';
     assert.equal(el.getValue(), '');
     assert.equal(await el.getValueAsync(), '');
-    assert.equal(el.getValue('textContent'), 'markup');
-    assert.equal(await el.getValueAsync('innerHTML'), '<b>markup</b>');
+    el.attributes.push({ name: 'get-value-type', value: 'textContent' });
+    assert.equal(el.getValue(), 'markup');
+    el.attributes.getNamedItem = name => el.attributes.find(attr => attr.name === name);
+    el.attributes.find(attr => attr.name === 'get-value-type').value = 'innerHTML';
+    assert.equal(await el.getValueAsync(), '<b>markup</b>');
     el.attributes.splice(0);
     el.value = '';
     assert.equal(el.getValue(), '');
     delete el.value;
     assert.equal(el.getValue(), '<b>markup</b>');
+});
+
+test('legacy positional value types remain compatible during migration', async () => {
+    const Element = await setup();
+    const el = new Element({}, 'DIV');
+    el.value = 'property';
+    el.innerHTML = '<b>markup</b>';
+    el.textContent = 'markup';
+    assert.equal(el.getValue('textContent'), 'markup');
+    assert.equal(await el.getValueAsync('innerHTML'), '<b>markup</b>');
+});
+
+function groupRoot(elements = []) {
+    return {
+        elements,
+        querySelectorAll(selector) {
+            assert.equal(selector, 'input');
+            return elements.filter(element => element.tagName === 'INPUT');
+        }
+    };
+}
+
+function groupedInput(Element, type, value, { attributes = {}, form = null, boundary = null, root = null, checked = false } = {}) {
+    const element = new Element(attributes, 'INPUT');
+    element.type = type;
+    element.value = value;
+    element.form = form;
+    element.dataKeyBoundary = boundary;
+    element.rootNode = root;
+    element.checked = checked;
+    return element;
+}
+
+test('radio groups are scoped to their form and sync and async reads agree', async () => {
+    const Element = await setup();
+    const firstForm = groupRoot();
+    const secondForm = groupRoot();
+    const first = groupedInput(Element, 'radio', 'first', { attributes: { key: 'choice' }, form: firstForm });
+    const selected = groupedInput(Element, 'radio', 'selected', { attributes: { key: 'choice' }, form: firstForm, checked: true });
+    const other = groupedInput(Element, 'radio', 'other', { attributes: { key: 'choice' }, form: secondForm, checked: true });
+    firstForm.elements.push(first, selected);
+    secondForm.elements.push(other);
+    assert.equal(first.getValue(), 'selected');
+    assert.equal(first.getValue({ dataKey: '' }), 'selected');
+    assert.equal(await first.getValueAsync(), 'selected');
+    assert.equal(await first.getValueAsync({ dataKey: '' }), 'selected');
+    assert.equal(other.getValue(), 'other');
+    selected.checked = false;
+    assert.equal(first.getValue(), undefined);
+    assert.equal(await first.getValueAsync(), undefined);
+});
+
+test('dataKey radio and checkbox groups stay within their data-key container', async () => {
+    const Element = await setup();
+    const profile = groupRoot();
+    const separateProfile = groupRoot();
+    const first = groupedInput(Element, 'radio', 'one', {
+        attributes: { 'profile-key': 'choice' }, boundary: profile
+    });
+    const selected = groupedInput(Element, 'radio', 'two', {
+        attributes: { 'profile-key': 'choice' }, boundary: profile, checked: true
+    });
+    const separate = groupedInput(Element, 'radio', 'other', {
+        attributes: { 'profile-key': 'choice' }, boundary: separateProfile, checked: true
+    });
+    profile.elements.push(first, selected);
+    separateProfile.elements.push(separate);
+    assert.equal(first.getValue({ dataKey: 'profile' }), 'two');
+    assert.equal(await first.getValueAsync({ dataKey: 'profile' }), 'two');
+    assert.equal(separate.getValue({ dataKey: 'profile' }), 'other');
+
+    const checkboxA = groupedInput(Element, 'checkbox', 'alpha', {
+        attributes: { 'profile-key': 'tags[]', value: 'alpha' }, boundary: profile, checked: true
+    });
+    const checkboxB = groupedInput(Element, 'checkbox', 'beta', {
+        attributes: { 'profile-key': 'tags[]', value: 'beta' }, boundary: profile
+    });
+    profile.elements.push(checkboxA, checkboxB);
+    assert.deepEqual(Array.from(checkboxA.getValue({ dataKey: 'profile' })), ['alpha']);
+    assert.deepEqual(Array.from(await checkboxA.getValueAsync({ dataKey: 'profile' })), ['alpha']);
+    checkboxA.setValue(['beta'], { dataKey: 'profile' });
+    assert.equal(checkboxA.checked, false);
+    assert.equal(checkboxB.checked, true);
+    assert.deepEqual(Array.from(checkboxA.getValue({ dataKey: 'profile' })), ['beta']);
+});
+
+test('standalone and externally associated controls preserve group ownership', async () => {
+    const Element = await setup();
+    const documentRoot = groupRoot();
+    const standaloneA = groupedInput(Element, 'checkbox', 'a', { attributes: { key: 'standalone', value: 'a' }, root: documentRoot, checked: true });
+    const standaloneB = groupedInput(Element, 'checkbox', 'b', { attributes: { key: 'standalone', value: 'b' }, root: documentRoot });
+    const form = groupRoot();
+    const inside = groupedInput(Element, 'checkbox', 'inside', { attributes: { key: 'external', value: 'inside' }, form, checked: true });
+    const external = groupedInput(Element, 'checkbox', 'outside', { attributes: { key: 'external', value: 'outside' }, form });
+    const unrelated = groupedInput(Element, 'checkbox', 'unrelated', { attributes: { key: 'external', value: 'unrelated' }, root: documentRoot, checked: true });
+    documentRoot.elements.push(standaloneA, standaloneB, unrelated, external);
+    form.elements.push(inside, external);
+    assert.deepEqual(Array.from(standaloneA.getValue()), ['a']);
+    assert.deepEqual(Array.from(await standaloneA.getValueAsync()), ['a']);
+    assert.deepEqual(Array.from(inside.getValue()), ['inside']);
+    assert.deepEqual(Array.from(await inside.getValueAsync()), ['inside']);
+    standaloneA.setValue('b');
+    assert.equal(standaloneA.checked, false);
+    assert.equal(standaloneB.checked, true);
+    inside.setValue('outside');
+    assert.equal(inside.checked, false);
+    assert.equal(external.checked, true);
+    assert.equal(unrelated.checked, true);
+});
+
+test('setValue dispatch options preserve skip flags and legacy boolean calls', async () => {
+    const Element = await setup();
+    const el = new Element();
+    el.setValue('default');
+    assert.equal(el.eventDetails.at(-2).detail.skip, true);
+    assert.equal(el.eventDetails.at(-1).detail.skip, true);
+    el.setValue('no-skip', { dispatch: false });
+    assert.equal(el.eventDetails.at(-2).detail.skip, false);
+    assert.equal(el.eventDetails.at(-1).detail.skip, false);
+    el.setValue('legacy-true', true);
+    assert.equal(el.eventDetails.at(-2).detail.skip, true);
+    el.setValue('legacy-false', false);
+    assert.equal(el.eventDetails.at(-2).detail.skip, false);
 });
 
 test('component values stay on the element across repeated asynchronous reads', async () => {

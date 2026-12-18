@@ -29,10 +29,19 @@ reads outer markup. `value-type` supplies the same options when a scoped
 `get-value-type` is not specified. Conversion types such as `boolean` and `json`
 retain the normal value precedence and convert the selected value afterward.
 DOM reads still support `get-value-remove-query` filtering.
-The prototype methods also accept an explicit type argument, such as
-`element.getValue("textContent")` or `element.getValueAsync("innerHTML")`.
+Use `get-value-type="textContent"` or `get-value-type="innerHTML"` to select
+these reads while keeping value processing attribute-driven.
 Programmatically claimed Editor hosts use property storage even before their
 initial asynchronous read has finished.
+
+`getValue(options)` and `getValueAsync(options)` accept an optional
+`dataKey` namespace. It resolves `${dataKey}-key`; an absent or empty namespace
+uses the ordinary `key` attribute. Value types and transformations remain
+attribute-driven. `setValue(value, options)` accepts the same `dataKey` plus a
+`dispatch` event detail flag. `dispatch` defaults to `true`; setting it to
+`false` changes `event.detail.skip` to `false` and does not suppress events.
+Legacy positional type and boolean arguments remain accepted during migration,
+but new calls should use attributes and options objects.
 
 Non-native elements marked with `component`, `editor`, or an enabled
 `contenteditable` attribute

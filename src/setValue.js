@@ -1,6 +1,11 @@
 import { getValueAttribute, transformValue, convertValue } from "@cocreate/utils";
 import { valueGroup } from "./getValue.js";
 
+/**
+ * Set an element's value and dispatch its configured input/change events.
+ * @param {any} value
+ * @param {{ dataKey?: string, dispatch?: boolean }} [options]
+ */
 HTMLElement.prototype.setValue = function (value, options) {
     setValue(this, value, options);
 };

@@ -37,7 +37,7 @@ SVGElement.prototype.getValueAsync = async function (options) {
  * Retrieves and processes the value from an HTML element synchronously.
  *
  * @param {HTMLElement} element - The HTML element to process for its value.
- * @param {string} valueType - Optional. The expected type that defines how the value should be processed.
+ * @param {{ dataKey?: string }} [options] - Optional namespace for a `{dataKey}-key` group.
  * @returns {any} - The processed value.
  */
 const getValue = (element, options = {}) => {
@@ -172,7 +172,7 @@ const getValue = (element, options = {}) => {
  * Retrieves and processes the value from an HTML element asynchronously.
  *
  * @param {HTMLElement} element - The HTML element to process for its value.
- * @param {string} valueType - Optional. The expected type that defines how the value should be processed.
+ * @param {{ dataKey?: string }} [options] - Optional namespace for a `{dataKey}-key` group.
  * @returns {Promise<any>} - A promise that resolves to the processed value.
  */
 const getValueAsync = async (element, options = {}) => {
