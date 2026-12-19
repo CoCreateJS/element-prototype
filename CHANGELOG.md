@@ -1,3 +1,21 @@
+# [3.1.0](https://github.com/CoCreateJS/element-prototype/compare/v3.0.2...v3.1.0) (2026-12-19)
+
+
+### Bug Fixes
+
+* scope dataKey groups by data prefix ([3faaa39](https://github.com/CoCreateJS/element-prototype/commit/3faaa3907cf1ae79409085fa515b0546a3162501))
+* update [@cocreate](https://github.com/cocreate) dependencies ([762dceb](https://github.com/CoCreateJS/element-prototype/commit/762dcebac9f381acff4dac2a99f66a4b8e6b9c14))
+
+
+### Features
+
+* expose getAttributes on Element prototype ([e26e978](https://github.com/CoCreateJS/element-prototype/commit/e26e9789e4a46a07a7d875bed288f796cc8c762e))
+* expose queryElement and queryElements on Element prototype ([b04c913](https://github.com/CoCreateJS/element-prototype/commit/b04c913184027b1e1ec3ec8fb84a2e7c9cc67f56))
+* expose queryElement and queryElements on Element prototype ([ad2d618](https://github.com/CoCreateJS/element-prototype/commit/ad2d618193c189c48b36adedce220cbff91ddab1))
+* register and export getAttributes ([bbba4ea](https://github.com/CoCreateJS/element-prototype/commit/bbba4ea99190cefbcc50df997102c684ad339ae7))
+* **value:** support dataKey and dispatch options in writes ([83aac77](https://github.com/CoCreateJS/element-prototype/commit/83aac77c445fe8226e4e7f6edb606fc5d64172d2))
+* **value:** support dataKey options in synchronous and asynchronous reads ([f9cc78b](https://github.com/CoCreateJS/element-prototype/commit/f9cc78b0e97280112355c3d7e76ec2046abeea5f))
+
 ## [3.0.2](https://github.com/CoCreateJS/element-prototype/compare/v3.0.1...v3.0.2) (2026-12-10)
 
 
